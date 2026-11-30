@@ -39,23 +39,38 @@ h2{font-size:1.05rem;margin:10px 0 0}
 #bd img,#bd video{width:100%;border-radius:12px;display:block;background:#000}
 :focus-visible{outline:3px solid var(--arandano);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){#vw{transition:none}.b{transition:none}}
+#pv{position:fixed;inset:0;background:var(--luz);transform:translateY(100%);transition:transform .3s ease;z-index:6;display:flex;flex-direction:column;visibility:hidden}
+#pv.on{transform:none;visibility:visible}
+#pv .hd{display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:var(--hoja);color:#fff;font-weight:600}
+#pv .hd span{flex:1}
+#pv .hd button{min-width:48px;min-height:48px;border:0;background:none;color:#fff;font-size:1.6rem}
+#pv .hd .q{font:600 .9rem Figtree,sans-serif;padding:0 8px}
+#pb{flex:1;overflow:auto;padding:16px;display:grid;gap:12px;align-content:start;width:100%;max-width:560px;margin:0 auto}
+.card{background:#fff;border:1px solid var(--linea);border-radius:14px;padding:14px;display:grid;gap:10px}
+.card b{color:var(--hoja)}
+label{display:grid;gap:4px;font-weight:500;font-size:.9rem}
+input{width:100%;min-height:48px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--linea);font:inherit;background:#fff;color:var(--tierra)}
+.er{color:#a33;min-height:1.4em;font-weight:500}
+.f{display:grid;gap:10px}
+@media(prefers-reduced-motion:reduce){#pv{transition:none}}
 </style>
 </head>
 <body>
 <header><h1>Kit del vendedor</h1><p id="who">Macetas técnicas para arándanos</p></header>
 <main id="m"></main>
-<div class="bar"><button class="b" id="main">Compartir la web</button><button class="b o" disabled>Mis leads · pronto</button></div>
+<div class="bar"><button class="b" id="main">Compartir la web</button><button class="b o" id="mc">Mis chats</button></div>
 <div id="vw" aria-hidden="true"><div class="hd"><button id="x" aria-label="Volver">&larr;</button><span id="vt"></span></div><div id="bd"></div></div>
+<div id="pv" aria-hidden="true"><div class="hd"><button id="px" aria-label="Volver">&larr;</button><span>Mis chats</span><button class="q" id="out" hidden>Salir</button></div><div id="pb"></div></div>
 <script>
 const CONFIG={vendedor:"Nombre del vendedor",codigo:"vendedor1"};
 const BASE=new URL("../",location.href).href,$=s=>document.querySelector(s);
 let code=CONFIG.codigo;
 try{const p=new URLSearchParams(location.search).get("v");if(p)localStorage.setItem("v",p);code=localStorage.getItem("v")||code}catch(_){}
 $("#who").textContent=CONFIG.vendedor+" · macetas técnicas para arándanos";
-const link=r=>/^https?:\/\//i.test(r)?r:BASE+r+(r.includes("?")?"&":"?")+"v="+encodeURIComponent(code);
+const link=r=>BASE+r+(r.includes("?")?"&":"?")+"v="+encodeURIComponent(code);
 const ITEMS=[
- {g:"Para enviar al cliente",id:"web",t:"La web",d:"Calcula su campo y cotiza",ic:"&#9679;",ruta:"https://fnishio1.github.io/MacetaArandanos/",msg:"Mira esta web de macetas técnicas para arándanos y calcula cuántas necesitas:"},
- {id:"ficha",t:"Ficha técnica",d:"PDF",ic:"PDF",ruta:"assets/ficha-tecnica.pdf",files:["ficha-tecnica-editable.pdf"],msg:"Te comparto la ficha técnica de la maceta:"},
+ {g:"Para enviar al cliente",id:"web",t:"La web",d:"Calcula su campo y cotiza",ic:"&#9679;",ruta:"",msg:"Mira esta web de macetas técnicas para arándanos y calcula cuántas necesitas:"},
+ {id:"ficha",t:"Ficha técnica",d:"PDF",ic:"PDF",ruta:"files/ficha-tecnica.pdf",files:["files/ficha-tecnica.pdf"],msg:"Te comparto la ficha técnica de la maceta:"},
  {id:"fotos",t:"Fotos de las macetas",d:"3 fotos",thumb:"img/maceta-1.webp",ruta:"",files:["img/maceta-1.webp","img/maceta-2.webp","img/maceta-3.webp"],msg:"Fotos de nuestras macetas técnicas:"},
  {g:"Videos",id:"fab",t:"Cómo se fabrica",d:"De la inyección a la maceta",thumb:"img/fabricacion.webp",ruta:"videos/fabricacion.mp4",video:1,msg:"Mira cómo se fabrica la maceta:"},
  {id:"res",t:"Prueba de resistencia",d:"Pronto",thumb:"img/resistencia.webp",ruta:"videos/resistencia.mp4",video:1,msg:"Mira cómo resiste la maceta:"}
@@ -92,6 +107,75 @@ function ver(i){
  vw.classList.add("on");vw.setAttribute("aria-hidden","false");
 }
 $("#x").onclick=()=>{vw.classList.remove("on");vw.setAttribute("aria-hidden","true");const v=bd.querySelector("video");v&&v.pause()};
+/* ---- Mis chats (entrada con clave) ---- */
+const API="https://leads-api.leads-macetaarandanos.workers.dev",pv=$("#pv"),pb=$("#pb");
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(_){return null}};
+const MSG={credenciales:"ID o clave incorrectos.",demasiados_intentos:"Demasiados intentos. Espera 15 minutos.",red:"Sin conexión. Intenta de nuevo.",telefono_obligatorio:"Escribe el teléfono del cliente.",cliente_ya_protegido:"Ese cliente ya está protegido por otro vendedor. Se avisó al administrador.",no_autorizado:"Tu sesión venció. Entra de nuevo."};
+const msg=e=>MSG[e]||"No se pudo completar. Intenta de nuevo.";
+async function api(r,d,auth){
+ const h={"Content-Type":"application/json"};if(auth)h.Authorization="Bearer "+ls("tk");
+ try{const x=await fetch(API+r,{method:"POST",headers:h,body:JSON.stringify(d||{})}),j=await x.json();
+  if(x.status===401&&auth){ls("tk",null);return{ok:false,error:"no_autorizado"}}
+  return j}catch(_){return{ok:false,error:"red"}}
+}
+const nombre=n=>{if(n)$("#who").textContent=n+" · macetas técnicas para arándanos"};
+const badge=n=>{$("#mc").textContent=n?"Mis chats ("+n+")":"Mis chats"};
+const setPv=on=>{pv.classList.toggle("on",on);pv.setAttribute("aria-hidden",on?"false":"true")};
+function login(){
+ const pre=/^[\w-]{1,20}$/.test(code)&&code!==CONFIG.codigo?code:"";
+ $("#out").hidden=true;
+ pb.innerHTML=`<div class="card"><b>Entra a tu cuenta</b><label>ID de vendedor<input id="li" autocomplete="username" autocapitalize="none" value="${pre}"></label><label>Clave<input id="lc" type="password" autocomplete="current-password"></label><button class="b" id="lg">Entrar</button><p class="er" id="le" role="status"></p></div>`;
+ $("#lg").onclick=async()=>{
+  const b=$("#lg"),id=$("#li").value.trim();b.disabled=true;$("#le").textContent="";
+  const r=await api("/api/login",{id_vendedor:id,clave:$("#lc").value});
+  if(!r.ok){$("#le").textContent=msg(r.error);b.disabled=false;return}
+  ls("tk",r.token);ls("nm",r.nombre);ls("v",id);code=id;nombre(r.nombre);chats();
+ };
+}
+async function chats(){
+ $("#out").hidden=false;pb.innerHTML="<p>Cargando…</p>";
+ const r=await api("/api/mis-chats",{},1);
+ if(!r.ok){
+  if(r.error==="no_autorizado"){login();$("#le").textContent=msg(r.error);return}
+  pb.innerHTML=`<p class="er">${msg(r.error)}</p><button class="b o" id="rt">Reintentar</button>`;$("#rt").onclick=chats;return;
+ }
+ badge(r.chats.length);pb.innerHTML="";
+ if(!r.chats.length){pb.innerHTML='<div class="card"><b>Todo al día</b><span>No tienes chats pendientes.</span></div>';return}
+ r.chats.forEach(c=>pb.append(cardChat(c)));
+}
+function cardChat(c){
+ const e=document.createElement("div");e.className="card";
+ e.innerHTML='<div><b></b><br><small></small></div><div class="f"></div><p class="er" role="status"></p><button class="b">Respondí y lo mantengo</button><button class="b o">Respondí, sin interés</button><button class="b o">No pude responder</button>';
+ e.querySelector("b").textContent="Chat ref "+(c.codigo_ref||"-");e.querySelector("small").textContent=c.fecha;
+ const er=e.querySelector(".er"),f=e.querySelector(".f"),bs=[...e.querySelectorAll("button")];
+ const enviar=async(a,extra)=>{
+  bs.forEach(x=>x.disabled=true);er.textContent="";
+  const r=await api("/api/chat-accion",{id_chat:c.id_chat,accion:a,...extra},1);
+  if(r.ok){e.remove();const n=pb.querySelectorAll(".card").length;badge(n);if(!n)chats();return}
+  if(r.error==="no_autorizado"){login();$("#le").textContent=msg(r.error);return}
+  if(r.error==="chat_no_encontrado"||r.error==="chat_de_otro_vendedor"){chats();return}
+  er.textContent=msg(r.error);bs.forEach(x=>x.disabled=false);
+ };
+ bs[0].onclick=()=>{
+  f.innerHTML='<label>Teléfono del cliente<input type="tel" inputmode="tel" autocomplete="off"></label><label>Nombre (opcional)<input autocomplete="off"></label><label>Correo (opcional)<input type="email" autocomplete="off"></label><button class="b">Guardar</button>';
+  const [t,n,m,g]=f.querySelectorAll("input,button");t.focus();
+  g.onclick=()=>enviar("mantengo",{telefono:t.value,nombre:n.value,correo:m.value});
+ };
+ [[1,"sin_interes"],[2,"no_pude"]].forEach(([i,a])=>{
+  const b=bs[i],t=b.textContent;
+  b.onclick=()=>{
+   if(b.dataset.c)return enviar(a,{});
+   b.dataset.c=1;b.textContent="Toca otra vez para confirmar";
+   setTimeout(()=>{delete b.dataset.c;b.textContent=t},3000);
+  };
+ });
+ return e;
+}
+$("#mc").onclick=()=>{setPv(true);ls("tk")?chats():login()};
+$("#px").onclick=()=>setPv(false);
+$("#out").onclick=()=>{ls("tk",null);ls("nm",null);badge(0);login()};
+nombre(ls("nm"));
+if(ls("tk"))api("/api/mis-chats",{},1).then(r=>{if(r.ok)badge(r.chats.length)});
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>

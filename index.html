@@ -63,7 +63,7 @@ input{width:100%;min-height:48px;padding:10px 14px;border-radius:10px;border:1.5
 <div id="pv" aria-hidden="true"><div class="hd"><button id="px" aria-label="Volver">&larr;</button><span>Mis chats</span><button class="q" id="out" hidden>Salir</button></div><div id="pb"></div></div>
 <script>
 const CONFIG={vendedor:"Nombre del vendedor",codigo:"vendedor1"};
-const BASE=new URL("../",location.href).href,$=s=>document.querySelector(s);
+const BASE="https://fnishio1.github.io/MacetaArandanos/",$=s=>document.querySelector(s);
 let code=CONFIG.codigo;
 try{const p=new URLSearchParams(location.search).get("v");if(p)localStorage.setItem("v",p);code=localStorage.getItem("v")||code}catch(_){}
 $("#who").textContent=CONFIG.vendedor+" · macetas técnicas para arándanos";
@@ -79,7 +79,7 @@ const m=$("#m");
 ITEMS.forEach(i=>{
  if(i.g){const h=document.createElement("h2");h.textContent=i.g;m.append(h)}
  const e=document.createElement("div");e.className="it";
- e.innerHTML=`<div class="th" ${i.thumb?`style="background-image:url('../${i.thumb}')"`:""}>${i.thumb?(i.video?"&#9654;":""):i.ic}</div><div><b>${i.t}</b><small>${i.d}</small><div class="row"><button class="b o">Ver</button><button class="b">Compartir</button></div></div>`;
+ e.innerHTML=`<div class="th" ${i.thumb?`style="background-image:url('${BASE}${i.thumb}')"`:""}>${i.thumb?(i.video?"&#9654;":""):i.ic}</div><div><b>${i.t}</b><small>${i.d}</small><div class="row"><button class="b o">Ver</button><button class="b">Compartir</button></div></div>`;
  const [v,s]=e.querySelectorAll("button");v.onclick=()=>ver(i);s.onclick=()=>compartir(i,s);m.append(e);
 });
 function ok(b){const t=b.textContent;b.textContent="Enviado";b.classList.add("ok");navigator.vibrate&&navigator.vibrate(12);setTimeout(()=>{b.textContent=t;b.classList.remove("ok")},1800)}

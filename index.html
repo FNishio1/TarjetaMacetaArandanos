@@ -9,217 +9,929 @@
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon.svg">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+
+<!--
+  INDICE DE ESTE ARCHIVO
+  HTML   · 02 Cabecera · 03 Lista de tarjetas · 05 Barra inferior · 06 Visor · 07 Mis chats
+  CSS    · mismas secciones (01 a 07) y 4 capas de ajuste al final
+  SCRIPT · 00 Configuracion y archivos (AQUI SE EDITA) · 01 Ayudantes · 02 Lista
+           03 Compartir · 04 Visor · 05 Conexion con el Worker · 06 Pantallas de Mis chats · 07 Arranque
+-->
+
 <style>
-:root{--hoja:#1F3A26;--brote:#9BC25F;--arandano:#34447F;--tierra:#3A2E23;--luz:#F6F8EF;--linea:#c9d1b8}
-html{font-size:112.5%}
-*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-body{font:400 1rem/1.55 Figtree,system-ui,sans-serif;color:var(--tierra);background:var(--luz);padding-bottom:calc(112px + env(safe-area-inset-bottom))}
-h1,h2{font-family:'Bricolage Grotesque',Figtree,sans-serif;color:var(--hoja);line-height:1.1}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--hoja);color:#fff;padding:calc(30px + env(safe-area-inset-top)) 22px 34px;border-radius:0 0 28px 28px}
-header h1{color:#fff;font-size:2.1rem}
-header p{margin-top:8px;font-size:1.05rem;color:#E4EEDA}
-.mk{width:84px;height:84px;flex:none}
-main{padding:22px 18px;display:grid;gap:16px;max-width:560px;margin:0 auto}
-h2{font-size:1.3rem;margin:14px 0 0;display:flex;align-items:center;gap:10px}
-h2::after{content:"";flex:1;height:4px;border-radius:4px;background:var(--brote)}
-.it{display:grid;grid-template-columns:88px 1fr;gap:16px;align-items:center;background:#fff;border-radius:20px;padding:14px;border:2px solid var(--linea);box-shadow:0 3px 0 var(--linea)}
-.th{width:88px;height:88px;border-radius:16px;background:var(--hoja) center/cover;display:grid;place-items:center;color:var(--brote);font:700 1.5rem 'Bricolage Grotesque',sans-serif}
-.it b{display:block;color:var(--hoja);font-size:1.2rem;line-height:1.2}
-.it small{font-size:1rem;color:var(--tierra)}
-.row{display:flex;gap:10px;margin-top:10px}
-.b{flex:1;min-height:56px;border:2px solid var(--hoja);border-radius:999px;font:700 1.05rem Figtree,sans-serif;cursor:pointer;background:var(--hoja);color:#fff;transition:transform .12s}
-.b.o{background:#fff;color:var(--hoja)}
-.b:active{transform:scale(.96)}
-.b.ok{background:var(--arandano);border-color:var(--arandano);color:#fff}
-.b[disabled]{opacity:.5}
-.bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:12px;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:#fff;border-top:3px solid var(--hoja)}
-.bar .b{min-height:60px;font-size:1.1rem}
-#vw,#pv{position:fixed;inset:0;background:var(--luz);transform:translateY(100%);transition:transform .3s ease;display:flex;flex-direction:column;visibility:hidden}
-#vw{z-index:5}#pv{z-index:6}
-#vw.on,#pv.on{transform:none;visibility:visible}
-#vw .hd,#pv .hd{display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:var(--hoja);color:#fff;font-weight:700;font-size:1.2rem}
-#pv .hd span{flex:1}
-#vw .hd button,#pv .hd button{min-width:56px;min-height:56px;border:0;background:none;color:#fff;font-size:1.8rem}
-#pv .hd .q{font:700 1rem Figtree,sans-serif;padding:0 8px}
-#bd{flex:1;overflow:auto;padding:16px;display:grid;gap:12px;align-content:start}
-#bd img,#bd video{width:100%;border-radius:14px;display:block;background:#000}
-#pb{flex:1;overflow:auto;padding:16px;display:grid;gap:14px;align-content:start;width:100%;max-width:560px;margin:0 auto}
-.card{background:#fff;border:2px solid var(--linea);border-radius:20px;padding:16px;display:grid;gap:12px;box-shadow:0 3px 0 var(--linea)}
-.card b{color:var(--hoja);font-size:1.2rem}
-label{display:grid;gap:6px;font-weight:600}
-input{width:100%;min-height:56px;padding:10px 14px;border-radius:12px;border:2px solid #7d8a6c;font:inherit;background:#fff;color:var(--tierra)}
-.er{color:#9b1c1c;min-height:1.4em;font-weight:600}
-.f{display:grid;gap:12px}
-:focus-visible{outline:4px solid var(--arandano);outline-offset:3px}
-@media(prefers-reduced-motion:reduce){#vw,#pv,.b{transition:none}}
+/* ==========================================================
+   01 · BASE (colores, tipografia, cuerpo de la pagina)
+   ========================================================== */
+:root {
+  --hoja: #1F3A26;
+  --brote: #9BC25F;
+  --arandano: #34447F;
+  --tierra: #3A2E23;
+  --luz: #F6F8EF;
+  --linea: #c9d1b8;
+}
+html {
+  font-size: 112.5%;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  font: 400 1rem/1.55 Figtree,system-ui,sans-serif;
+  color: var(--tierra);
+  background: var(--luz);
+  padding-bottom: calc(112px + env(safe-area-inset-bottom));
+}
+h1,
+h2 {
+  font-family: 'Bricolage Grotesque',Figtree,sans-serif;
+  color: var(--hoja);
+  line-height: 1.1;
+}
 
-/* ---- v2: tarjetas de color ---- */
-:root{--terracota:#8A4A2B;--campo:#2F6B3A;--ciruela:#5E2B6B;--tierra:#2B2118}
-.it{background:var(--c,#1F3A26);color:#fff;border:0;border-radius:24px;padding:16px;box-shadow:0 5px 0 rgba(0,0,0,.28)}
-.it[data-id=web]{--c:#34447F}
-.it[data-id=ficha]{--c:var(--terracota)}
-.it[data-id=fotos]{--c:var(--campo)}
-.it[data-id=fab],.it[data-id=res],.it[data-id=v3]{--c:var(--ciruela)}
-.it b{color:#fff;font-size:1.3rem}
-.it small{color:#fff;font-size:1rem}
-.th{background:rgba(0,0,0,.28) center/cover;color:#fff;border:2px solid rgba(255,255,255,.35)}
-.it .b{background:#fff;color:var(--c);border-color:#fff}
-.it .b.o{background:transparent;color:#fff;border-color:#fff}
-.it .b.ok{background:var(--brote);color:var(--hoja);border-color:var(--brote)}
-.bar #main{background:var(--arandano);border-color:var(--arandano)}
+/* ==========================================================
+   02 · CABECERA
+   ========================================================== */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--hoja);
+  color: #fff;
+  padding: calc(30px + env(safe-area-inset-top)) 22px 34px;
+  border-radius: 0 0 28px 28px;
+}
+header h1 {
+  color: #fff;
+  font-size: 2.1rem;
+}
+header p {
+  margin-top: 8px;
+  font-size: 1.05rem;
+  color: #E4EEDA;
+}
+.mk {
+  width: 84px;
+  height: 84px;
+  flex: none;
+}
 
-/* ---- v2.1: menos apretado, sin desbordes ---- */
-main{grid-template-columns:minmax(0,1fr);padding:22px 16px;gap:18px}
-main>*{min-width:0}
-header h1{font-size:1.9rem}
-.mk{width:72px;height:72px}
-h2{margin-top:12px}
-.it{grid-template-columns:68px minmax(0,1fr);column-gap:14px;row-gap:4px;align-items:center;padding:16px}
-.it>div:last-child{display:contents}
-.th{width:68px;height:68px;border-radius:14px;grid-row:1/3;font-size:1.1rem}
-.it b{align-self:end;font-size:1.25rem;line-height:1.2}
-.it small{align-self:start}
-.row{grid-column:1/-1;margin-top:12px}
-.row .b{min-width:0;padding:0 8px}
-.bar .b{padding:0 8px;font-size:1.05rem}
+/* ==========================================================
+   03 · LISTA DE TARJETAS (pantalla principal)
+   ========================================================== */
+main {
+  padding: 22px 18px;
+  display: grid;
+  gap: 16px;
+  max-width: 560px;
+  margin: 0 auto;
+}
+h2 {
+  font-size: 1.3rem;
+  margin: 14px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+h2::after {
+  content: "";
+  flex: 1;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--brote);
+}
+.it {
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  gap: 16px;
+  align-items: center;
+  background: #fff;
+  border-radius: 20px;
+  padding: 14px;
+  border: 2px solid var(--linea);
+  box-shadow: 0 3px 0 var(--linea);
+}
+.th {
+  width: 88px;
+  height: 88px;
+  border-radius: 16px;
+  background: var(--hoja) center/cover;
+  display: grid;
+  place-items: center;
+  color: var(--brote);
+  font: 700 1.5rem 'Bricolage Grotesque',sans-serif;
+}
+.it b {
+  display: block;
+  color: var(--hoja);
+  font-size: 1.2rem;
+  line-height: 1.2;
+}
+.it small {
+  font-size: 1rem;
+  color: var(--tierra);
+}
+.row {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
 
-/* ---- v2.2: cabecera baja, botones con más vida ---- */
-header{padding:calc(18px + env(safe-area-inset-top)) 20px 20px;border-radius:0 0 24px 24px;background:radial-gradient(circle at 88% 30%,#2F5A3A 0,#1F3A26 55%)}
-header h1{font-size:1.5rem;line-height:1.15}
-header .sub{margin:2px 0 0;font:700 1.2rem 'Bricolage Grotesque',Figtree,sans-serif;color:var(--brote)}
-header #who{margin-top:6px;font-size:1.05rem;color:#fff;font-weight:600}
-#who:empty{display:none}
-.mk{width:64px;height:64px;animation:pop .6s ease-out both}
-@keyframes pop{from{transform:scale(.7) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
-.it .b{box-shadow:0 3px 0 rgba(0,0,0,.28)}
-.it .b.o{background:rgba(255,255,255,.2);color:#fff;border-color:#fff}
-.bar #main{background:var(--brote);border-color:var(--brote);color:var(--hoja);box-shadow:0 3px 0 rgba(0,0,0,.2)}
-@media(prefers-reduced-motion:reduce){.mk{animation:none}}
+/* ==========================================================
+   04 · BOTONES
+   ========================================================== */
+.b {
+  flex: 1;
+  min-height: 56px;
+  border: 2px solid var(--hoja);
+  border-radius: 999px;
+  font: 700 1.05rem Figtree,sans-serif;
+  cursor: pointer;
+  background: var(--hoja);
+  color: #fff;
+  transition: transform .12s;
+}
+.b.o {
+  background: #fff;
+  color: var(--hoja);
+}
+.b:active {
+  transform: scale(.96);
+}
+.b.ok {
+  background: var(--arandano);
+  border-color: var(--arandano);
+  color: #fff;
+}
+.b[disabled] {
+  opacity: .5;
+}
+
+/* ==========================================================
+   05 · BARRA INFERIOR (Enviar la web / Mis chats)
+   ========================================================== */
+.bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+  background: #fff;
+  border-top: 3px solid var(--hoja);
+}
+.bar .b {
+  min-height: 60px;
+  font-size: 1.1rem;
+}
+
+/* ==========================================================
+   06 · VISOR Y MIS CHATS (pantallas que se deslizan)
+   ========================================================== */
+#vw,
+#pv {
+  position: fixed;
+  inset: 0;
+  background: var(--luz);
+  transform: translateY(100%);
+  transition: transform .3s ease;
+  display: flex;
+  flex-direction: column;
+  visibility: hidden;
+}
+#vw {
+  z-index: 5;
+}
+#pv {
+  z-index: 6;
+}
+#vw.on,
+#pv.on {
+  transform: none;
+  visibility: visible;
+}
+#vw .hd,
+#pv .hd {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+  background: var(--hoja);
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.2rem;
+}
+#pv .hd span {
+  flex: 1;
+}
+#vw .hd button,
+#pv .hd button {
+  min-width: 56px;
+  min-height: 56px;
+  border: 0;
+  background: none;
+  color: #fff;
+  font-size: 1.8rem;
+}
+#pv .hd .q {
+  font: 700 1rem Figtree,sans-serif;
+  padding: 0 8px;
+}
+#bd {
+  flex: 1;
+  overflow: auto;
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+#bd img,
+#bd video {
+  width: 100%;
+  border-radius: 14px;
+  display: block;
+  background: #000;
+}
+#pb {
+  flex: 1;
+  overflow: auto;
+  padding: 16px;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+/* ==========================================================
+   07 · TARJETAS DE CHAT Y FORMULARIOS
+   ========================================================== */
+.card {
+  background: #fff;
+  border: 2px solid var(--linea);
+  border-radius: 20px;
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+  box-shadow: 0 3px 0 var(--linea);
+}
+.card b {
+  color: var(--hoja);
+  font-size: 1.2rem;
+}
+label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+input {
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 2px solid #7d8a6c;
+  font: inherit;
+  background: #fff;
+  color: var(--tierra);
+}
+.er {
+  color: #9b1c1c;
+  min-height: 1.4em;
+  font-weight: 600;
+}
+.f {
+  display: grid;
+  gap: 12px;
+}
+:focus-visible {
+  outline: 4px solid var(--arandano);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  #vw,
+  #pv,
+  .b {
+    transition: none;
+  }
+}
+
+/* ==========================================================
+   CAPA 2 (v2) · TARJETAS DE COLOR
+   Las capas se aplican en orden: la ultima pisa a la anterior.
+   ========================================================== */
+:root {
+  --terracota: #8A4A2B;
+  --campo: #2F6B3A;
+  --ciruela: #5E2B6B;
+  --tierra: #2B2118;
+}
+.it {
+  background: var(--c,#1F3A26);
+  color: #fff;
+  border: 0;
+  border-radius: 24px;
+  padding: 16px;
+  box-shadow: 0 5px 0 rgba(0,0,0,.28);
+}
+.it[data-id=web] {
+  --c: #34447F;
+}
+.it[data-id=ficha] {
+  --c: var(--terracota);
+}
+.it[data-id=fotos] {
+  --c: var(--campo);
+}
+.it[data-id=fab],
+.it[data-id=res],
+.it[data-id=v3] {
+  --c: var(--ciruela);
+}
+.it b {
+  color: #fff;
+  font-size: 1.3rem;
+}
+.it small {
+  color: #fff;
+  font-size: 1rem;
+}
+.th {
+  background: rgba(0,0,0,.28) center/cover;
+  color: #fff;
+  border: 2px solid rgba(255,255,255,.35);
+}
+.it .b {
+  background: #fff;
+  color: var(--c);
+  border-color: #fff;
+}
+.it .b.o {
+  background: transparent;
+  color: #fff;
+  border-color: #fff;
+}
+.it .b.ok {
+  background: var(--brote);
+  color: var(--hoja);
+  border-color: var(--brote);
+}
+.bar #main {
+  background: var(--arandano);
+  border-color: var(--arandano);
+}
+
+/* ==========================================================
+   CAPA 3 (v2.1) · MENOS APRETADO, SIN DESBORDES
+   Las capas se aplican en orden: la ultima pisa a la anterior.
+   ========================================================== */
+main {
+  grid-template-columns: minmax(0,1fr);
+  padding: 22px 16px;
+  gap: 18px;
+}
+main>* {
+  min-width: 0;
+}
+header h1 {
+  font-size: 1.9rem;
+}
+.mk {
+  width: 72px;
+  height: 72px;
+}
+h2 {
+  margin-top: 12px;
+}
+.it {
+  grid-template-columns: 68px minmax(0,1fr);
+  column-gap: 14px;
+  row-gap: 4px;
+  align-items: center;
+  padding: 16px;
+}
+.it>div:last-child {
+  display: contents;
+}
+.th {
+  width: 68px;
+  height: 68px;
+  border-radius: 14px;
+  grid-row: 1/3;
+  font-size: 1.1rem;
+}
+.it b {
+  align-self: end;
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+.it small {
+  align-self: start;
+}
+.row {
+  grid-column: 1/-1;
+  margin-top: 12px;
+}
+.row .b {
+  min-width: 0;
+  padding: 0 8px;
+}
+.bar .b {
+  padding: 0 8px;
+  font-size: 1.05rem;
+}
+
+/* ==========================================================
+   CAPA 4 (v2.2) · CABECERA BAJA, BOTONES CON MAS VIDA
+   Las capas se aplican en orden: la ultima pisa a la anterior.
+   ========================================================== */
+header {
+  padding: calc(18px + env(safe-area-inset-top)) 20px 20px;
+  border-radius: 0 0 24px 24px;
+  background: radial-gradient(circle at 88% 30%,#2F5A3A 0,#1F3A26 55%);
+}
+header h1 {
+  font-size: 1.5rem;
+  line-height: 1.15;
+}
+header .sub {
+  margin: 2px 0 0;
+  font: 700 1.2rem 'Bricolage Grotesque',Figtree,sans-serif;
+  color: var(--brote);
+}
+header #who {
+  margin-top: 6px;
+  font-size: 1.05rem;
+  color: #fff;
+  font-weight: 600;
+}
+#who:empty {
+  display: none;
+}
+.mk {
+  width: 64px;
+  height: 64px;
+  animation: pop .6s ease-out both;
+}
+@keyframes pop {
+  from {
+    transform: scale(.7) rotate(-8deg);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.it .b {
+  box-shadow: 0 3px 0 rgba(0,0,0,.28);
+}
+.it .b.o {
+  background: rgba(255,255,255,.2);
+  color: #fff;
+  border-color: #fff;
+}
+.bar #main {
+  background: var(--brote);
+  border-color: var(--brote);
+  color: var(--hoja);
+  box-shadow: 0 3px 0 rgba(0,0,0,.2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk {
+    animation: none;
+  }
+}
 </style>
 </head>
 <body>
-<header><div><h1>Kit del vendedor</h1><p class="sub">Maceta Arándanos</p><p id="who"></p></div><svg class="mk" viewBox="0 0 84 84" aria-hidden="true"><circle cx="30" cy="52" r="20" fill="#34447F"/><circle cx="56" cy="44" r="20" fill="#4B5FA8"/><circle cx="43" cy="64" r="15" fill="#3C4C8A"/><circle cx="24" cy="45" r="5" fill="#fff" opacity=".25"/><circle cx="50" cy="37" r="5" fill="#fff" opacity=".25"/><path d="M44 16c10-6 20-2 24 6-10 4-20 2-24-6z" fill="#9BC25F"/></svg></header>
+
+<!-- ===== 02 · CABECERA ===== -->
+<header>
+  <div>
+    <h1>Kit del vendedor</h1>
+    <p class="sub">Maceta Arándanos</p>
+    <p id="who"></p>
+  </div>
+  <svg class="mk" viewBox="0 0 84 84" aria-hidden="true">
+    <circle cx="30" cy="52" r="20" fill="#34447F"/>
+    <circle cx="56" cy="44" r="20" fill="#4B5FA8"/>
+    <circle cx="43" cy="64" r="15" fill="#3C4C8A"/>
+    <circle cx="24" cy="45" r="5" fill="#fff" opacity=".25"/>
+    <circle cx="50" cy="37" r="5" fill="#fff" opacity=".25"/>
+    <path d="M44 16c10-6 20-2 24 6-10 4-20 2-24-6z" fill="#9BC25F"/>
+  </svg>
+</header>
+
+<!-- ===== 03 · LISTA DE TARJETAS (se crea desde el script, seccion 02) ===== -->
 <main id="m"></main>
-<div class="bar"><button class="b" id="main">Enviar la web</button><button class="b o" id="mc">Mis chats</button></div>
-<div id="vw" aria-hidden="true"><div class="hd"><button id="x" aria-label="Volver">&larr;</button><span id="vt"></span></div><div id="bd"></div></div>
-<div id="pv" aria-hidden="true"><div class="hd"><button id="px" aria-label="Volver">&larr;</button><span>Mis chats</span><button class="q" id="out" hidden>Salir</button></div><div id="pb"></div></div>
+
+<!-- ===== 05 · BARRA INFERIOR ===== -->
+<div class="bar">
+  <button class="b" id="main">Enviar la web</button>
+  <button class="b o" id="mc">Mis chats</button>
+</div>
+
+<!-- ===== 06 · VISOR DE FOTOS Y VIDEOS ===== -->
+<div id="vw" aria-hidden="true">
+  <div class="hd"><button id="x" aria-label="Volver">&larr;</button><span id="vt"></span></div>
+  <div id="bd"></div>
+</div>
+
+<!-- ===== 07 · MIS CHATS ===== -->
+<div id="pv" aria-hidden="true">
+  <div class="hd">
+    <button id="px" aria-label="Volver">&larr;</button>
+    <span>Mis chats</span>
+    <button class="q" id="out" hidden>Salir</button>
+  </div>
+  <div id="pb"></div>
+</div>
+
 <script>
-const CONFIG={vendedor:"Nombre del vendedor",codigo:"vendedor1"};
-const BASE="https://fnishio1.github.io/MacetaArandanos/",AS=new URL("assets/",location.href).href,$=s=>document.querySelector(s);
-let code=CONFIG.codigo;
-try{const p=new URLSearchParams(location.search).get("v");if(p)localStorage.setItem("v",p);code=localStorage.getItem("v")||code}catch(_){}
-$("#who").textContent="";
-const link=(r,a)=>(a?AS:BASE)+r+(r.includes("?")?"&":"?")+"v="+encodeURIComponent(code);
-const ITEMS=[
- {g:"Recursos web",id:"web",t:"🌐 La web",d:"Calcula su campo y cotiza",ic:"&#9679;",ruta:"",msg:"Mira esta web de macetas técnicas para arándanos y calcula cuántas necesitas:"},
- {id:"ficha",t:"📄 Ficha técnica",d:"PDF",ic:"PDF",ruta:"assets/documentos/ficha-tecnica-editable.pdf",files:["documentos/ficha-tecnica-editable.pdf"],msg:"Te comparto la ficha técnica de la maceta:"},
- {g:"Fotos",id:"fotos",t:"📷 Fotos de las macetas",d:"3 fotos",thumb:"assetsfotos/black1.webp",ruta:"fotos/black1.webp",files:["fotos/blackq.webp","assets/fotos/black2.webp","assets/fotos/black3.webp"],msg:"Fotos de nuestras macetas técnicas:"},
- {g:"Videos",id:"fab",t:"🎬 Cómo se fabrica",d:"De la inyección a la maceta",thumb:"assets/videos/fabricacion.webp",ruta:"assets/videos/fabricacion.mp4",video:1,msg:"Mira cómo se fabrica la maceta:"},
- {id:"res",t:"💪 Prueba de caída",d:"",thumb:"fotos/resistencia-1.webp",ruta:"videos/resistencia-1.mp4",video:1,msg:"Mira cómo resiste la maceta:"},
- {id:"v3",t:"💪 Prueba de la torre",d:"",thumb:"fotos/resistencia-2.webp",ruta:"videos/resistencia-2.mp4",video:1,msg:"Mira otra prueba de resistencia de la maceta:"}
-];
-const m=$("#m");
-ITEMS.forEach(i=>{
- if(i.g){const h=document.createElement("h2");h.textContent=i.g;m.append(h)}
- const e=document.createElement("div");e.className="it";e.dataset.id=i.id;
- e.innerHTML=`<div class="th" ${i.thumb?`style="background-image:url('${AS}${i.thumb}')"`:""}>${i.thumb?(i.video?"&#9654;":""):i.ic}</div><div><b>${i.t}</b><small>${i.d}</small><div class="row"><button class="b o">Ver</button><button class="b">Compartir</button></div></div>`;
- const [v,s]=e.querySelectorAll("button");v.onclick=()=>ver(i);s.onclick=()=>compartir(i,s);m.append(e);
-});
-function ok(b){const t=b.textContent;b.textContent="Enviado";b.classList.add("ok");navigator.vibrate&&navigator.vibrate(12);setTimeout(()=>{b.textContent=t;b.classList.remove("ok")},1800)}
-const wa=t=>"https://wa.me/?text="+encodeURIComponent(t);
-const mob=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-async function compartir(i,b){
- const url=link(i.ruta,i.id!=="web");
- try{
-  if(mob&&i.files&&navigator.canShare){
-   const fs=await Promise.all(i.files.map(async p=>{const r=await fetch(AS+p);if(!r.ok)throw 0;const bl=await r.blob();return new File([bl],p.split("/").pop(),{type:bl.type})}));
-   if(navigator.canShare({files:fs})){await navigator.share({files:fs,text:i.msg+" "+link("")});return ok(b)}
+/* ===================================================================
+   00 · CONFIGURACION Y ARCHIVOS      (lo unico que editas para cambiar contenido)
+
+   Todas las rutas parten de la carpeta "assets/" que esta junto a este HTML:
+     assets/recursosweb/   mascota, logo, favicon, iconos
+     assets/fotos/         fotos de la maceta (y portadas de los videos)
+     assets/videos/        videos
+     assets/documentos/    ficha tecnica (PDF)
+
+   REGLAS: escribe solo el NOMBRE del archivo, sin carpeta.
+           Respeta mayusculas y minusculas (GitHub Pages las distingue).
+   =================================================================== */
+
+const CONFIG = {
+  vendedor: "Nombre del vendedor",   /* texto de respaldo */
+  codigo: "vendedor1",               /* codigo de respaldo si el enlace no trae ?v= */
+  web: "https://fnishio1.github.io/MacetaArandanos/",
+  api: "https://leads-api.leads-macetaarandanos.workers.dev"
+};
+
+const CARPETAS = {
+  recursosweb: "recursosweb/",
+  fotos: "fotos/",
+  videos: "videos/",
+  documentos: "documentos/"
+};
+
+/* Cada bloque { ... } es una tarjeta de la lista. Para agregar una, copia un bloque.
+   - grupo:   titulo de seccion (solo en la primera tarjeta de cada grupo)
+   - fotos:   lista de nombres de foto (carpeta fotos)
+   - video:   nombre del video (carpeta videos)
+   - portada: imagen opcional del video, en la carpeta fotos ("" = sin portada)
+   - archivo: documento (carpeta documentos)                                      */
+const CONTENIDO = [
+  {
+    grupo: "Recursos web", id: "web", titulo: "🌐 La web",
+    detalle: "Calcula su campo y cotiza", icono: "&#9679;",
+    mensaje: "Mira esta web de macetas técnicas para arándanos y calcula cuántas necesitas:"
+  },
+  {
+    id: "ficha", titulo: "📄 Ficha técnica", detalle: "PDF", icono: "PDF",
+    archivo: "ficha-tecnica.pdf",
+    mensaje: "Te comparto la ficha técnica de la maceta:"
+  },
+  {
+    grupo: "Fotos", id: "fotos", titulo: "📷 Fotos de las macetas",
+    fotos: [
+      "black1.webp", "black2.webp", "black3.webp",
+      "terracota1.webp", "terracota2.webp", "terracota3.webp"
+    ],
+    mensaje: "Fotos de nuestras macetas técnicas:"
+  },
+  {
+    grupo: "Videos", id: "fab", titulo: "🎬 Cómo se fabrica", detalle: "De la inyección a la maceta",
+    video: "MecetasInyeccion.mp4", portada: "",
+    mensaje: "Mira cómo se fabrica la maceta:"
+  },
+  {
+    id: "res", titulo: "💪 Prueba de caída", detalle: "",
+    video: "MacetaLanzadaalAire.mp4", portada: "",
+    mensaje: "Mira cómo resiste la maceta:"
+  },
+  {
+    id: "v3", titulo: "💪 Prueba de la torre", detalle: "",
+    video: "PiladeMacetasCayendo.mp4", portada: "",
+    mensaje: "Mira otra prueba de resistencia de la maceta:"
   }
-  if(mob&&navigator.share){await navigator.share({text:i.msg+" "+url});return ok(b)}
-  window.open(wa(i.msg+" "+url),"_blank");ok(b);
- }catch(e){if(e&&e.name==="AbortError")return;window.open(wa(i.msg+" "+url),"_blank")}
-}
-$("#main").onclick=()=>compartir(ITEMS[0],$("#main"));
-const vw=$("#vw"),bd=$("#bd");
-function ver(i){
- if(i.id==="web")return window.open(link(""),"_blank");
- if(i.id==="ficha")return window.open(AS+i.ruta,"_blank");
- $("#vt").textContent=i.t;bd.innerHTML="";
- if(i.video){const v=document.createElement("video");v.src=AS+i.ruta;v.controls=true;v.playsInline=true;v.preload="metadata";if(i.thumb)v.poster=AS+i.thumb;v.onerror=()=>{bd.innerHTML="<p>Este video aún no está disponible.</p>"};bd.append(v)}
- else i.files.forEach(p=>{const im=document.createElement("img");im.src=AS+p;im.alt=i.t;im.loading="lazy";im.onerror=()=>im.remove();bd.append(im)});
- vw.classList.add("on");vw.setAttribute("aria-hidden","false");
-}
-$("#x").onclick=()=>{vw.classList.remove("on");vw.setAttribute("aria-hidden","true");const v=bd.querySelector("video");v&&v.pause()};
-/* ---- Mis chats (entrada con clave) ---- */
-const API="https://leads-api.leads-macetaarandanos.workers.dev",pv=$("#pv"),pb=$("#pb");
-const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(_){return null}};
-const MSG={credenciales:"ID o clave incorrectos.",demasiados_intentos:"Demasiados intentos. Espera 15 minutos.",red:"Sin conexión. Intenta de nuevo.",telefono_obligatorio:"Escribe el teléfono del cliente.",cliente_ya_protegido:"Ese cliente ya está protegido por otro vendedor. Se avisó al administrador.",no_autorizado:"Tu sesión venció. Entra de nuevo."};
-const msg=e=>MSG[e]||"No se pudo completar. Intenta de nuevo.";
-async function api(r,d,auth){
- const h={"Content-Type":"application/json"};if(auth)h.Authorization="Bearer "+ls("tk");
- try{const x=await fetch(API+r,{method:"POST",headers:h,body:JSON.stringify(d||{})}),j=await x.json();
-  if(x.status===401&&auth){ls("tk",null);return{ok:false,error:"no_autorizado"}}
-  return j}catch(_){return{ok:false,error:"red"}}
-}
-const nombre=n=>{if(n)$("#who").textContent=n};
-const badge=n=>{$("#mc").textContent=n?"Mis chats ("+n+")":"Mis chats"};
-const setPv=on=>{pv.classList.toggle("on",on);pv.setAttribute("aria-hidden",on?"false":"true")};
-function login(){
- const pre=/^[\w-]{1,20}$/.test(code)&&code!==CONFIG.codigo?code:"";
- $("#out").hidden=true;
- pb.innerHTML=`<div class="card"><b>Entra a tu cuenta</b><label>ID de vendedor<input id="li" autocomplete="username" autocapitalize="none" value="${pre}"></label><label>Clave<input id="lc" type="password" autocomplete="current-password"></label><button class="b" id="lg">Entrar</button><p class="er" id="le" role="status"></p></div>`;
- $("#lg").onclick=async()=>{
-  const b=$("#lg"),id=$("#li").value.trim();b.disabled=true;$("#le").textContent="";
-  const r=await api("/api/login",{id_vendedor:id,clave:$("#lc").value});
-  if(!r.ok){$("#le").textContent=msg(r.error);b.disabled=false;return}
-  ls("tk",r.token);ls("nm",r.nombre);ls("v",id);code=id;nombre(r.nombre);chats();
- };
-}
-async function chats(){
- $("#out").hidden=false;pb.innerHTML="<p>Cargando…</p>";
- const r=await api("/api/mis-chats",{},1);
- if(!r.ok){
-  if(r.error==="no_autorizado"){login();$("#le").textContent=msg(r.error);return}
-  pb.innerHTML=`<p class="er">${msg(r.error)}</p><button class="b o" id="rt">Reintentar</button>`;$("#rt").onclick=chats;return;
- }
- badge(r.chats.length);pb.innerHTML="";
- if(!r.chats.length){pb.innerHTML='<div class="card"><b>Todo al día</b><span>No tienes chats pendientes.</span></div>';return}
- r.chats.forEach(c=>pb.append(cardChat(c)));
-}
-function cardChat(c){
- const e=document.createElement("div");e.className="card";
- e.innerHTML='<div><b></b><br><small></small></div><div class="f"></div><p class="er" role="status"></p><button class="b">Respondí y lo mantengo</button><button class="b o">Respondí, sin interés</button><button class="b o">No pude responder</button>';
- e.querySelector("b").textContent="Chat ref "+(c.codigo_ref||"-");e.querySelector("small").textContent=c.fecha;
- const er=e.querySelector(".er"),f=e.querySelector(".f"),bs=[...e.querySelectorAll("button")];
- const enviar=async(a,extra)=>{
-  bs.forEach(x=>x.disabled=true);er.textContent="";
-  const r=await api("/api/chat-accion",{id_chat:c.id_chat,accion:a,...extra},1);
-  if(r.ok){e.remove();const n=pb.querySelectorAll(".card").length;badge(n);if(!n)chats();return}
-  if(r.error==="no_autorizado"){login();$("#le").textContent=msg(r.error);return}
-  if(r.error==="chat_no_encontrado"||r.error==="chat_de_otro_vendedor"){chats();return}
-  er.textContent=msg(r.error);bs.forEach(x=>x.disabled=false);
- };
- bs[0].onclick=()=>{
-  f.innerHTML='<label>Teléfono del cliente<input type="tel" inputmode="tel" autocomplete="off"></label><label>Nombre (opcional)<input autocomplete="off"></label><label>Correo (opcional)<input type="email" autocomplete="off"></label><button class="b">Guardar</button>';
-  const [t,n,m,g]=f.querySelectorAll("input,button");t.focus();
-  g.onclick=()=>enviar("mantengo",{telefono:t.value,nombre:n.value,correo:m.value});
- };
- [[1,"sin_interes"],[2,"no_pude"]].forEach(([i,a])=>{
-  const b=bs[i],t=b.textContent;
-  b.onclick=()=>{
-   if(b.dataset.c)return enviar(a,{});
-   b.dataset.c=1;b.textContent="Toca otra vez para confirmar";
-   setTimeout(()=>{delete b.dataset.c;b.textContent=t},3000);
+];
+
+
+/* ===================================================================
+   01 · AYUDANTES
+   =================================================================== */
+const $ = s => document.querySelector(s);
+const BASE = CONFIG.web;
+const API = CONFIG.api;
+const AS = new URL("assets/", location.href).href;   /* carpeta assets junto a este HTML */
+
+/* codigo del vendedor: viene del enlace (?v=...) y se recuerda en el telefono */
+let code = CONFIG.codigo;
+try {
+  const p = new URLSearchParams(location.search).get("v");
+  if (p) localStorage.setItem("v", p);
+  code = localStorage.getItem("v") || code;
+} catch (_) {}
+$("#who").textContent = "";
+
+/* enlace que se comparte: archivo de esta tarjeta (esArchivo) o la web */
+const link = (r, esArchivo) =>
+  (esArchivo ? AS : BASE) + r + (r.includes("?") ? "&" : "?") + "v=" + encodeURIComponent(code);
+
+/* guarda/lee/borra datos del telefono sin romperse si el navegador lo bloquea */
+const ls = (k, v) => {
+  try {
+    if (v === undefined) return localStorage.getItem(k);
+    v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v);
+  } catch (_) { return null; }
+};
+
+
+/* ===================================================================
+   02 · LISTA DE TARJETAS
+   Convierte CONTENIDO (seccion 00) en tarjetas con botones Ver / Compartir.
+   =================================================================== */
+const ITEMS = CONTENIDO.map(c => {
+  const fotos = (c.fotos || []).map(n => CARPETAS.fotos + n);
+  const doc = c.archivo ? CARPETAS.documentos + c.archivo : "";
+  const vid = c.video ? CARPETAS.videos + c.video : "";
+  return {
+    g: c.grupo, id: c.id, t: c.titulo, ic: c.icono, msg: c.mensaje,
+    d: c.detalle ?? (fotos.length + " fotos"),
+    ruta: vid || doc || fotos[0] || "",                    /* archivo principal */
+    files: fotos.length ? fotos : (doc ? [doc] : undefined),
+    video: !!vid,
+    thumb: fotos[0] || (c.portada ? CARPETAS.fotos + c.portada : "")
   };
- });
- return e;
+});
+
+const lista = $("#m");
+ITEMS.forEach(i => {
+  if (i.g) {
+    const h = document.createElement("h2");
+    h.textContent = i.g;
+    lista.append(h);
+  }
+  const e = document.createElement("div");
+  e.className = "it";
+  e.dataset.id = i.id;
+  const marca = i.video ? "&#9654;" : (i.thumb ? "" : (i.ic || ""));
+  const fondo = i.thumb ? `style="background-image:url('${AS}${i.thumb}')"` : "";
+  e.innerHTML =
+    `<div class="th" ${fondo}>${marca}</div>` +
+    `<div><b>${i.t}</b><small>${i.d}</small>` +
+    `<div class="row"><button class="b o">Ver</button><button class="b">Compartir</button></div></div>`;
+  const [btnVer, btnCompartir] = e.querySelectorAll("button");
+  btnVer.onclick = () => ver(i);
+  btnCompartir.onclick = () => compartir(i, btnCompartir);
+  lista.append(e);
+});
+
+
+/* ===================================================================
+   03 · COMPARTIR (WhatsApp / menu de compartir del telefono)
+   =================================================================== */
+function ok(b) {
+  const t = b.textContent;
+  b.textContent = "Enviado";
+  b.classList.add("ok");
+  navigator.vibrate && navigator.vibrate(12);
+  setTimeout(() => { b.textContent = t; b.classList.remove("ok"); }, 1800);
 }
-$("#mc").onclick=()=>{setPv(true);ls("tk")?chats():login()};
-$("#px").onclick=()=>setPv(false);
-$("#out").onclick=()=>{ls("tk",null);ls("nm",null);badge(0);login()};
+
+const wa = t => "https://wa.me/?text=" + encodeURIComponent(t);
+const mob = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+async function compartir(i, b) {
+  const url = link(i.ruta, i.id !== "web");
+  try {
+    /* en celular: comparte los archivos mismos (fotos o PDF) */
+    if (mob && i.files && navigator.canShare) {
+      const fs = await Promise.all(i.files.map(async p => {
+        const r = await fetch(AS + p);
+        if (!r.ok) throw 0;
+        const bl = await r.blob();
+        return new File([bl], p.split("/").pop(), { type: bl.type });
+      }));
+      if (navigator.canShare({ files: fs })) {
+        await navigator.share({ files: fs, text: i.msg + " " + link("") });
+        return ok(b);
+      }
+    }
+    /* en celular: comparte el enlace */
+    if (mob && navigator.share) {
+      await navigator.share({ text: i.msg + " " + url });
+      return ok(b);
+    }
+    /* en computadora: abre WhatsApp Web */
+    window.open(wa(i.msg + " " + url), "_blank");
+    ok(b);
+  } catch (e) {
+    if (e && e.name === "AbortError") return;
+    window.open(wa(i.msg + " " + url), "_blank");
+  }
+}
+$("#main").onclick = () => compartir(ITEMS[0], $("#main"));
+
+
+/* ===================================================================
+   04 · VISOR (fotos y videos dentro de la tarjeta)
+   =================================================================== */
+const vw = $("#vw");
+const bd = $("#bd");
+
+function ver(i) {
+  if (i.id === "web") return window.open(link(""), "_blank");
+  if (i.id === "ficha") return window.open(AS + i.ruta, "_blank");
+  $("#vt").textContent = i.t;
+  bd.innerHTML = "";
+  if (i.video) {
+    const v = document.createElement("video");
+    v.src = AS + i.ruta;
+    v.controls = true;
+    v.playsInline = true;
+    v.preload = "metadata";
+    if (i.thumb) v.poster = AS + i.thumb;
+    v.onerror = () => { bd.innerHTML = "<p>Este video aún no está disponible.</p>"; };
+    bd.append(v);
+  } else {
+    i.files.forEach(p => {
+      const im = document.createElement("img");
+      im.src = AS + p;
+      im.alt = i.t;
+      im.loading = "lazy";
+      im.onerror = () => im.remove();
+      bd.append(im);
+    });
+  }
+  vw.classList.add("on");
+  vw.setAttribute("aria-hidden", "false");
+}
+$("#x").onclick = () => {
+  vw.classList.remove("on");
+  vw.setAttribute("aria-hidden", "true");
+  const v = bd.querySelector("video");
+  v && v.pause();
+};
+
+
+/* ===================================================================
+   05 · MIS CHATS: CONEXION CON EL WORKER
+   =================================================================== */
+const pv = $("#pv");
+const pb = $("#pb");
+
+const MSG = {
+  credenciales: "ID o clave incorrectos.",
+  demasiados_intentos: "Demasiados intentos. Espera 15 minutos.",
+  red: "Sin conexión. Intenta de nuevo.",
+  telefono_obligatorio: "Escribe el teléfono del cliente.",
+  cliente_ya_protegido: "Ese cliente ya está protegido por otro vendedor. Se avisó al administrador.",
+  no_autorizado: "Tu sesión venció. Entra de nuevo."
+};
+const msg = e => MSG[e] || "No se pudo completar. Intenta de nuevo.";
+
+async function api(r, d, auth) {
+  const h = { "Content-Type": "application/json" };
+  if (auth) h.Authorization = "Bearer " + ls("tk");
+  try {
+    const x = await fetch(API + r, { method: "POST", headers: h, body: JSON.stringify(d || {}) });
+    const j = await x.json();
+    if (x.status === 401 && auth) { ls("tk", null); return { ok: false, error: "no_autorizado" }; }
+    return j;
+  } catch (_) {
+    return { ok: false, error: "red" };
+  }
+}
+
+const nombre = n => { if (n) $("#who").textContent = n; };
+const badge = n => { $("#mc").textContent = n ? "Mis chats (" + n + ")" : "Mis chats"; };
+const setPv = on => {
+  pv.classList.toggle("on", on);
+  pv.setAttribute("aria-hidden", on ? "false" : "true");
+};
+
+
+/* ===================================================================
+   06 · MIS CHATS: PANTALLAS (entrada con clave, lista y tarjeta de chat)
+   =================================================================== */
+function login() {
+  const pre = /^[\w-]{1,20}$/.test(code) && code !== CONFIG.codigo ? code : "";
+  $("#out").hidden = true;
+  pb.innerHTML =
+    `<div class="card"><b>Entra a tu cuenta</b>` +
+    `<label>ID de vendedor<input id="li" autocomplete="username" autocapitalize="none" value="${pre}"></label>` +
+    `<label>Clave<input id="lc" type="password" autocomplete="current-password"></label>` +
+    `<button class="b" id="lg">Entrar</button><p class="er" id="le" role="status"></p></div>`;
+  $("#lg").onclick = async () => {
+    const b = $("#lg");
+    const id = $("#li").value.trim();
+    b.disabled = true;
+    $("#le").textContent = "";
+    const r = await api("/api/login", { id_vendedor: id, clave: $("#lc").value });
+    if (!r.ok) { $("#le").textContent = msg(r.error); b.disabled = false; return; }
+    ls("tk", r.token);
+    ls("nm", r.nombre);
+    ls("v", id);
+    code = id;
+    nombre(r.nombre);
+    chats();
+  };
+}
+
+async function chats() {
+  $("#out").hidden = false;
+  pb.innerHTML = "<p>Cargando…</p>";
+  const r = await api("/api/mis-chats", {}, 1);
+  if (!r.ok) {
+    if (r.error === "no_autorizado") { login(); $("#le").textContent = msg(r.error); return; }
+    pb.innerHTML = `<p class="er">${msg(r.error)}</p><button class="b o" id="rt">Reintentar</button>`;
+    $("#rt").onclick = chats;
+    return;
+  }
+  badge(r.chats.length);
+  pb.innerHTML = "";
+  if (!r.chats.length) {
+    pb.innerHTML = '<div class="card"><b>Todo al día</b><span>No tienes chats pendientes.</span></div>';
+    return;
+  }
+  r.chats.forEach(c => pb.append(cardChat(c)));
+}
+
+function cardChat(c) {
+  const e = document.createElement("div");
+  e.className = "card";
+  e.innerHTML =
+    '<div><b></b><br><small></small></div><div class="f"></div><p class="er" role="status"></p>' +
+    '<button class="b">Respondí y lo mantengo</button>' +
+    '<button class="b o">Respondí, sin interés</button>' +
+    '<button class="b o">No pude responder</button>';
+  e.querySelector("b").textContent = "Chat ref " + (c.codigo_ref || "-");
+  e.querySelector("small").textContent = c.fecha;
+  const er = e.querySelector(".er");
+  const f = e.querySelector(".f");
+  const bs = [...e.querySelectorAll("button")];
+
+  const enviar = async (a, extra) => {
+    bs.forEach(x => x.disabled = true);
+    er.textContent = "";
+    const r = await api("/api/chat-accion", { id_chat: c.id_chat, accion: a, ...extra }, 1);
+    if (r.ok) {
+      e.remove();
+      const n = pb.querySelectorAll(".card").length;
+      badge(n);
+      if (!n) chats();
+      return;
+    }
+    if (r.error === "no_autorizado") { login(); $("#le").textContent = msg(r.error); return; }
+    if (r.error === "chat_no_encontrado" || r.error === "chat_de_otro_vendedor") { chats(); return; }
+    er.textContent = msg(r.error);
+    bs.forEach(x => x.disabled = false);
+  };
+
+  /* "Respondí y lo mantengo": pide los datos del cliente */
+  bs[0].onclick = () => {
+    f.innerHTML =
+      '<label>Teléfono del cliente<input type="tel" inputmode="tel" autocomplete="off"></label>' +
+      '<label>Nombre (opcional)<input autocomplete="off"></label>' +
+      '<label>Correo (opcional)<input type="email" autocomplete="off"></label>' +
+      '<button class="b">Guardar</button>';
+    const [t, n, m, g] = f.querySelectorAll("input,button");
+    t.focus();
+    g.onclick = () => enviar("mantengo", { telefono: t.value, nombre: n.value, correo: m.value });
+  };
+
+  /* "Sin interés" y "No pude responder": piden tocar dos veces para confirmar */
+  [[1, "sin_interes"], [2, "no_pude"]].forEach(([i, a]) => {
+    const b = bs[i];
+    const t = b.textContent;
+    b.onclick = () => {
+      if (b.dataset.c) return enviar(a, {});
+      b.dataset.c = 1;
+      b.textContent = "Toca otra vez para confirmar";
+      setTimeout(() => { delete b.dataset.c; b.textContent = t; }, 3000);
+    };
+  });
+  return e;
+}
+
+
+/* ===================================================================
+   07 · ARRANQUE
+   =================================================================== */
+$("#mc").onclick = () => { setPv(true); ls("tk") ? chats() : login(); };
+$("#px").onclick = () => setPv(false);
+$("#out").onclick = () => { ls("tk", null); ls("nm", null); badge(0); login(); };
+
 nombre(ls("nm"));
-if(ls("tk"))api("/api/mis-chats",{},1).then(r=>{if(r.ok)badge(r.chats.length)});
-if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+if (ls("tk")) api("/api/mis-chats", {}, 1).then(r => { if (r.ok) badge(r.chats.length); });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body>
 </html>

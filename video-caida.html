@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#24412B">
+
+<!-- ==================================================================
+     PAGINA DE VIDEO · Maceta Arandanos
+     Para crear otro video: copia este archivo, cambialo de nombre
+     (video-nombre.html) y cambia SOLO las lineas marcadas "CAMBIAR".
+     Los textos de la vista previa de WhatsApp van aqui en el head.
+     ================================================================== -->
+
+<!-- CAMBIAR 1 · titulo de la pestana -->
+<title>Prueba de caída · Maceta Arándanos</title>
+
+<!-- Pestana del navegador (no cambia) -->
+<link rel="icon" type="image/png" sizes="32x32" href="assets/recursosweb/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/recursosweb/apple-touch-icon.png">
+
+<!-- VISTA PREVIA EN WHATSAPP -->
+<meta property="og:type" content="website">
+<!-- CAMBIAR 2 · titulo, descripcion, imagen y direccion de esta pagina -->
+<meta property="og:title" content="Video: Prueba de caída · Maceta Arándanos">
+<meta property="og:description" content="Mira cómo resiste la maceta técnica.">
+<meta property="og:image" content="https://fnishio1.github.io/MacetaArandanos/assets/recursosweb/portada-caida.png">
+<meta property="og:url" content="https://fnishio1.github.io/MacetaArandanos/video-caida.html">
+<meta name="twitter:card" content="summary_large_image">
+
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  color-scheme: dark;
+  --terracota: #E26D2F;
+  --texto: #e6ebd9;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+body {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));
+  background: radial-gradient(900px 520px at 50% 0%, #24412B 0%, #121d16 70%);
+  color: var(--texto);
+  font: 400 17px/1.5 Figtree, system-ui, sans-serif;
+}
+.marca {
+  font: 600 .8rem Figtree, system-ui, sans-serif;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--terracota);
+}
+h1 {
+  font: 700 clamp(1.4rem, 5vw, 2rem)/1.15 'Bricolage Grotesque', Figtree, system-ui, sans-serif;
+  color: #fff;
+  text-align: center;
+}
+.video {
+  height: min(76svh, 600px);
+  aspect-ratio: 9 / 16;
+  max-width: 100%;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #000;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .5);
+}
+video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.aviso {
+  text-align: center;
+  font-weight: 600;
+}
+</style>
+</head>
+<body>
+
+<!-- ===== ENCABEZADO: marca y titulo ===== -->
+<p class="marca">Maceta Arándanos</p>
+<!-- CAMBIAR 3 · titulo visible -->
+<h1>Prueba de caída</h1>
+
+<!-- ===== VIDEO (se reproduce al tocar; sin boton de descarga) ===== -->
+<div class="video">
+  <!-- CAMBIAR 4 · nombre de la imagen de portada y del video -->
+  <video controls playsinline preload="metadata" controlsList="nodownload" disablePictureInPicture
+         poster="assets/recursosweb/portada-caida.png">
+    <source src="assets/videos/MacetaLanzadaalAire.mp4" type="video/mp4">
+  </video>
+</div>
+<p class="aviso" id="aviso" hidden>Este video aún no está disponible.</p>
+
+<script>
+/* Si el video no carga, se avisa en vez de dejar un cuadro negro */
+document.querySelector("video source").addEventListener("error", () => {
+  document.querySelector(".video").hidden = true;
+  document.getElementById("aviso").hidden = false;
+});
+</script>
+</body>
+</html>

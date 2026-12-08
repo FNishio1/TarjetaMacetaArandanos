@@ -585,7 +585,8 @@ const CARPETAS = {
    - fotos:   lista de nombres de foto (carpeta fotos)
    - video:   nombre del video (carpeta videos)
    - portada: imagen opcional del video, en la carpeta fotos ("" = sin portada)
-   - archivo: documento (carpeta documentos)                                      */
+   - archivo: documento (carpeta documentos)
+   - pagina:  pagina del video en la web; es el enlace que se comparte (con vista previa) */
 const CONTENIDO = [
   {
     grupo: "Recursos web", id: "web", titulo: "🌐 La web",
@@ -609,16 +610,19 @@ const CONTENIDO = [
   {
     grupo: "Videos", id: "fab", titulo: "🎬 Cómo se fabrica", detalle: "De la inyección a la maceta",
     video: "MecetasInyeccion.mp4", portada: "portada-fabricacion.webp",
+    pagina: "video-fabricacion.html",
     mensaje: "Mira cómo se fabrica la maceta:"
   },
   {
     id: "res", titulo: "💪 Prueba de caída", detalle: "",
     video: "MacetaLanzadaalAire.mp4", portada: "portada-caida.webp",
+    pagina: "video-caida.html",
     mensaje: "Mira cómo resiste la maceta:"
   },
   {
     id: "v3", titulo: "💪 Prueba de la torre", detalle: "",
     video: "PiladeMacetasCayendo.mp4", portada: "portada-torre.webp",
+    pagina: "video-torre.html",
     mensaje: "Mira otra prueba de resistencia de la maceta:"
   }
 ];
@@ -668,6 +672,7 @@ const ITEMS = CONTENIDO.map(c => {
     ruta: vid || doc || fotos[0] || "",                    /* archivo principal */
     files: fotos.length ? fotos : (doc ? [doc] : undefined),
     video: !!vid,
+    pagina: c.pagina || "",
     thumb: fotos[0] || (c.portada ? CARPETAS.fotos + c.portada : "")
   };
 });
@@ -710,7 +715,8 @@ const wa = t => "https://wa.me/?text=" + encodeURIComponent(t);
 const mob = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
 async function compartir(i, b) {
-  const url = link(i.ruta, i.id !== "web");
+  /* videos: se comparte su pagina de la web (con vista previa); lo demas, el archivo */
+  const url = i.pagina ? link(i.pagina) : link(i.ruta, i.id !== "web");
   try {
     /* en celular: comparte los archivos mismos (fotos o PDF) */
     if (mob && i.files && navigator.canShare) {

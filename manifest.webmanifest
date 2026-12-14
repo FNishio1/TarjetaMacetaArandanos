@@ -1,5 +1,10 @@
 {
 "name":"Tarjeta del vendedor",
 "short_name":"Tarjeta","start_url":"./","scope":"./","display":"standalone","background_color":"#F6F8EF","theme_color":"#24412B","lang":"es", 
-"icons":[{"src":"assets/recursosweb/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"}]
+"icons":[
+  {"src":"assets/recursosweb/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+  {"src":"assets/recursosweb/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+  {"src":"assets/recursosweb/icon-maskable-192.png","sizes":"192x192","type":"image/png","purpose":"maskable"},
+  {"src":"assets/recursosweb/icon-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+]
 }
